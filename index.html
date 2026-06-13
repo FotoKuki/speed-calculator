@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>คำนวณเวลาเมื่อเร่งสปีด</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f5f3;
+      color: #1a1a1a;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 500;
+      margin-bottom: 4px;
+      color: #1a1a1a;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 1.5rem;
+    }
+
+    .card {
+      background: #fff;
+      border: 0.5px solid #e0e0dc;
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: #1a1a1a;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title svg {
+      width: 18px;
+      height: 18px;
+      stroke: #888;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .label {
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 8px;
+    }
+
+    .speed-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .speed-btn {
+      flex: 1;
+      padding: 10px;
+      border: 0.5px solid #d0d0cc;
+      border-radius: 8px;
+      background: #fff;
+      color: #444;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .speed-btn:hover { background: #f5f5f3; }
+
+    .speed-btn.active {
+      background: #185FA5;
+      color: #fff;
+      border-color: #185FA5;
+    }
+
+    .speed-hint {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #888;
+    }
+
+    .time-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .time-field {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .time-input {
+      width: 80px;
+      padding: 8px 4px;
+      font-size: 22px;
+      font-weight: 500;
+      text-align: center;
+      border: 0.5px solid #d0d0cc;
+      border-radius: 8px;
+      background: #fff;
+      color: #1a1a1a;
+      transition: box-shadow 0.15s;
+      -moz-appearance: textfield;
+    }
+
+    .time-input::-webkit-outer-spin-button,
+    .time-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    .time-input:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px #378ADD;
+      border-color: #378ADD;
+    }
+
+    .colon {
+      font-size: 24px;
+      font-weight: 300;
+      color: #aaa;
+      padding-bottom: 16px;
+    }
+
+    .result-box {
+      background: #f5f5f3;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .result-time {
+      font-size: 36px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      color: #1a1a1a;
+    }
+
+    .badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .divider {
+      border: none;
+      border-top: 0.5px solid #e8e8e4;
+      margin: 1rem 0;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 4px 0;
+    }
+
+    .detail-label { color: #888; }
+    .detail-value { font-weight: 500; color: #1a1a1a; }
+
+    @media (prefers-color-scheme: dark) {
+      body { background: #1a1a1a; color: #f0f0ec; }
+      .card { background: #262626; border-color: #3a3a38; }
+      .card-title { color: #f0f0ec; }
+      .card-title svg { stroke: #888; }
+      .speed-btn { background: #262626; color: #ccc; border-color: #3a3a38; }
+      .speed-btn:hover { background: #303030; }
+      .speed-btn.active { background: #185FA5; color: #fff; border-color: #185FA5; }
+      .time-input { background: #262626; color: #f0f0ec; border-color: #3a3a38; }
+      .result-box { background: #303030; }
+      .result-time { color: #f0f0ec; }
+      .badge { background: #1e3a5f; color: #93c5fd; }
+      .divider { border-color: #3a3a38; }
+      .detail-value { color: #f0f0ec; }
+      h1 { color: #f0f0ec; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>คำนวณเวลาเมื่อเร่งสปีด</h1>
+  <p class="subtitle">จาก 100% → เลือกความเร็วที่ต้องการ</p>
+
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      เลือกความเร็ว
+    </div>
+    <div class="label">ความเร็วปัจจุบัน: 100%</div>
+    <div class="speed-btns">
+      <button class="speed-btn active" data-speed="1.24" onclick="selectSpeed(this)">⚡ 124%</button>
+      <button class="speed-btn" data-speed="1.66" onclick="selectSpeed(this)">🚀 166%</button>
+    </div>
+    <p class="speed-hint" id="speed-hint">เร็วขึ้น 1.24× — เวลาที่ใช้จริงจะสั้นลง 19.4%</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      เวลาเริ่มต้น
+    </div>
+    <div class="label">ชั่วโมง : นาที : วินาที</div>
+    <div class="time-row">
+      <div class="time-field">
+        <input class="time-input" id="inp-h" type="number" min="0" max="99" value="1" oninput="calculate()" />
+        <span class="label">ชม.</span>
+      </div>
+      <span class="colon">:</span>
+      <div class="time-field">
+        <input class="time-input" id="inp-m" type="number" min="0" max="59" value="30" oninput="calculate()" />
+        <span class="label">นาที</span>
+      </div>
+      <span class="colon">:</span>
+      <div class="time-field">
+        <input class="time-input" id="inp-s" type="number" min="0" max="59" value="0" oninput="calculate()" />
+        <span class="label">วิ.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+      เวลาหลังเร่งสปีด
+    </div>
+    <div class="result-box">
+      <div>
+        <div class="label" id="result-label">เวลาที่ใช้จริง (ที่ 124%)</div>
+        <div class="result-time" id="result-time">1:12:35</div>
+      </div>
+      <span class="badge" id="result-badge">ประหยัดเวลา 19.4%</span>
+    </div>
+    <hr class="divider" />
+    <div class="detail-row">
+      <span class="detail-label">เวลาเดิม</span>
+      <span class="detail-value" id="orig-display">1:30:00</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">เวลาที่ประหยัดได้</span>
+      <span class="detail-value" id="saved-display">0:17:25</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">คูณเร็วขึ้น</span>
+      <span class="detail-value" id="multiplier-display">1.24×</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  let selectedSpeed = 1.24;
+
+  function selectSpeed(btn) {
+    document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedSpeed = parseFloat(btn.dataset.speed);
+    const pct = ((1 - 1 / selectedSpeed) * 100).toFixed(1);
+    document.getElementById('speed-hint').textContent =
+      'เร็วขึ้น ' + selectedSpeed + '× — เวลาที่ใช้จริงจะสั้นลง ' + pct + '%';
+    calculate();
+  }
+
+  function pad(n) { return String(Math.floor(n)).padStart(2, '0'); }
+
+  function fmtSec(sec) {
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = Math.floor(sec % 60);
+    return (h > 0 ? h + ':' : '') + pad(m) + ':' + pad(s);
+  }
+
+  function calculate() {
+    const h = parseInt(document.getElementById('inp-h').value) || 0;
+    const m = parseInt(document.getElementById('inp-m').value) || 0;
+    const s = parseInt(document.getElementById('inp-s').value) || 0;
+    const orig = h * 3600 + m * 60 + s;
+    const newSec = orig / selectedSpeed;
+    const saved = orig - newSec;
+    const savedPct = ((1 - 1 / selectedSpeed) * 100).toFixed(1);
+    const speedPct = Math.round(selectedSpeed * 100);
+
+    document.getElementById('result-time').textContent = fmtSec(newSec);
+    document.getElementById('result-label').textContent = 'เวลาที่ใช้จริง (ที่ ' + speedPct + '%)';
+    document.getElementById('result-badge').textContent = 'ประหยัดเวลา ' + savedPct + '%';
+    document.getElementById('orig-display').textContent = (h > 0 ? h + ':' : '') + pad(m) + ':' + pad(s);
+    document.getElementById('saved-display').textContent = fmtSec(saved);
+    document.getElementById('multiplier-display').textContent = selectedSpeed + '×';
+  }
+
+  calculate();
+</script>
+</body>
+</html>
